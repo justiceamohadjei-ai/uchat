@@ -1,9 +1,109 @@
-import React,{useState}from'react';import{MessageCircle,Users,Radio,CircleDot,Settings,Search,Plus,ArrowLeft,Send,Phone,Video,MoreVertical,Paperclip,Smile,CheckCheck,LockKeyhole,X}from'lucide-react';
-const seed=[{id:1,name:'Ama Serwaa',phone:'+233 24 123 4567',preview:'I will be there soon 😊',time:'8:42 PM',unread:2,color:'#e8b4a2',online:true,messages:[{from:'them',text:'Hey! How are you doing?'},{from:'me',text:'I’m good, thanks. You?'},{from:'them',text:'I will be there soon 😊'}]},{id:2,name:'Kofi Mensah',phone:'+233 55 987 6543',preview:'Send me the notes please',time:'7:18 PM',unread:0,color:'#b8c8a7',messages:[{from:'them',text:'Send me the notes please'}]},{id:3,name:'SHS Study Group',phone:'Group · 8 members',preview:'Yaw: Physics tomorrow 📚',time:'6:05 PM',unread:4,color:'#c6b7e8',group:true,messages:[{from:'them',text:'Yaw: Physics tomorrow 📚'}]},{id:4,name:'Esi',phone:'+233 20 456 7890',preview:'Thanks ❤️',time:'Yesterday',unread:0,color:'#e7c58e',messages:[{from:'them',text:'Thanks ❤️'}]}];
-const tabs=[['chats','Chats',MessageCircle],['groups','Groups',Users],['channels','Channels',Radio],['status','Status',CircleDot]];
-const initials=n=>n.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
-export default function App(){const[chats,setChats]=useState(seed),[tab,setTab]=useState('chats'),[active,setActive]=useState(null),[search,setSearch]=useState(''),[draft,setDraft]=useState(''),[modal,setModal]=useState(''),[number,setNumber]=useState(''),[groupName,setGroupName]=useState(''),[notice,setNotice]=useState('');const chosen=chats.find(c=>c.id===active);const list=chats.filter(c=>(tab==='groups'?c.group:tab==='chats'?!c.group:false)&&c.name.toLowerCase().includes(search.toLowerCase()));
-function send(e){e.preventDefault();if(!draft.trim()||!chosen)return;setChats(cs=>cs.map(c=>c.id===active?{...c,preview:draft,time:'Now',messages:[...c.messages,{from:'me',text:draft}]}:c));setDraft('')}
-function check(){if(number.trim().replace(/\D/g,'').length<9){setNotice('Please enter a valid phone number.');return}setNotice('This number is not registered on uChat yet. Invite them to join. You can only chat after they create an account.')}
-function makeGroup(){if(!groupName.trim())return;setChats(cs=>[{id:Date.now(),name:groupName,phone:'Group · just created',preview:'Group created',time:'Now',unread:0,color:'#b9d9cb',group:true,messages:[]},...cs]);setTab('groups');setModal('');setGroupName('')}
-return <div className="app"><header><div className="brand"><span className="logo"><MessageCircle/></span>uChat</div><div><button onClick={()=>setModal('contact')}><Plus/></button><button onClick={()=>setModal('settings')}><Settings/></button></div></header><main><aside className={active?'hideMobile':''}><div className="heading"><div><small>YOUR WORLD. YOUR CONVERSATIONS.</small><h1>{tab==='chats'?'Messages':tab[0].toUpperCase()+tab.slice(1)}</h1></div><button className="add" onClick={()=>setModal(tab==='groups'?'group':tab==='channels'?'channel':'contact')}><Plus/></button></div><div className="search"><Search/><input placeholder="Search conversations" value={search} onChange={e=>setSearch(e.target.value)}/></div><nav>{tabs.map(([id,label,Icon])=><button className={tab===id?'selected':''} onClick={()=>{setTab(id);setActive(null)}} key={id}><Icon/><span>{label}</span></button>)}</nav>{tab==='channels'?<div className="blank"><Radio/><h3>Channels</h3><p>Share updates with your followers.</p><button className="primary" onClick={()=>setModal('channel')}>Create channel</button></div>:tab==='status'?<div className="blank"><CircleDot/><h3>Status updates</h3><p>Post a text or photo update. Status will expire after 24 hours when connected to the backend.</p><button className="primary" onClick={()=>setModal('status')}>Add status</button></div>:<div className="list">{list.map(c=><button className="contact" key={c.id} onClick={()=>setActive(c.id)}><div className="avatar" style={{background:c.color}}>{initials(c.name)}{c.online&&<i/>}</div><div className="details"><div><b>{c.name}</b><time>{c.time}</time></div><div><span>{c.preview}</span>{c.unread>0&&<em>{c.unread}</em>}</div></div></button>)}{!list.length&&<p className="muted">No conversations yet.</p>}</div>}<footer><LockKeyhole/> Your conversations belong to you.</footer></aside><section className={'conversation '+(!active?'hideMobile':'')}>{chosen?<><div className="chathead"><button className="back" onClick={()=>setActive(null)}><ArrowLeft/></button><div className="avatar small" style={{background:chosen.color}}>{initials(chosen.name)}</div><div className="person"><b>{chosen.name}</b><small>{chosen.online?'online':chosen.phone}</small></div><div className="tools"><button><Phone/></button><button><Video/></button><button><MoreVertical/></button></div></div><div className="messages"><div className="notice"><LockKeyhole/> Demo messages only — secure end-to-end encryption is not enabled.</div>{chosen.messages.map((m,i)=><div className={'bubble '+(m.from==='me'?'mine':'')} key={i}>{m.text}{m.from==='me'&&<CheckCheck/>}</div>)}</div><form className="composer" onSubmit={send}><button type="button"><Smile/></button><input placeholder="Message" value={draft} onChange={e=>setDraft(e.target.value)}/><button type="button"><Paperclip/></button><button className="send"><Send/></button></form></>:<div className="welcome"><div className="welcomeLogo"><MessageCircle/></div><h2>Welcome to uChat</h2><p>Choose a conversation to start messaging, or create a new chat.</p><button className="primary" onClick={()=>setModal('contact')}><Plus/> New chat</button><small><LockKeyhole/> A simple place to stay connected.</small></div>}</section></main>{modal&&<div className="shade" onClick={()=>setModal('')}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modalTitle"><h2>{({contact:'New chat',group:'Create a group',channel:'Create a channel',status:'Add a status',settings:'Settings'})[modal]}</h2><button onClick={()=>{setModal('');setNotice('')}}><X/></button></div>{modal==='contact'?<><label>Phone number</label><input className="field" placeholder="+233 XX XXX XXXX" value={number} onChange={e=>{setNumber(e.target.value);setNotice('')}}/>{notice&&<p className="noticeText">{notice}</p>}<button className="primary wide" onClick={check}>Check uChat</button></>:modal==='group'?<><label>Group name</label><input className="field" placeholder="Enter group name" value={groupName} onChange={e=>setGroupName(e.target.value)}/><p className="muted">Registered members can be added after the backend is connected.</p><button className="primary wide" onClick={makeGroup}>Create group</button></>:<><p className="muted">{modal==='settings'?'uChat starter · version 1.0.0.':modal==='channel'?'Channel creation and followers will be enabled with the backend.':'Status publishing and photo uploads will be enabled with storage.'}</p><button className="primary wide" onClick={()=>setModal('')}>Okay</button></>}</div></div>}</div>}
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { MessageCircle, Users, Radio, CircleDot, Settings, Search, Plus, ArrowLeft, Send, MoreVertical, Paperclip, Smile, CheckCheck, LockKeyhole, X, Camera, UserRound, UserPlus, Image, AtSign } from 'lucide-react';
+
+const tabs = [['chats','Chats',MessageCircle],['groups','Groups',Users],['channels','Channels',Radio],['status','Status',CircleDot]];
+const initials = value => (value || '?').trim().split(/[\\s_]+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+
+export default function App() {
+  const [profile,setProfile] = useState(()=>read('uchat_profile',null));
+  const [chats,setChats] = useState(()=>read('uchat_chats',[]));
+  const [groups,setGroups] = useState(()=>read('uchat_groups',[]));
+  const [channels,setChannels] = useState(()=>read('uchat_channels',[]));
+  const [statuses,setStatuses] = useState(()=>read('uchat_statuses',[]));
+  const [tab,setTab] = useState('chats');
+  const [active,setActive] = useState(null);
+  const [search,setSearch] = useState('');
+  const [draft,setDraft] = useState('');
+  const [modal,setModal] = useState(()=>read('uchat_profile',null)?'':'welcome');
+  const [username,setUsername] = useState('');
+  const [displayName,setDisplayName] = useState('');
+  const [photo,setPhoto] = useState('');
+  const [query,setQuery] = useState('');
+  const [groupName,setGroupName] = useState('');
+  const [channelName,setChannelName] = useState('');
+  const [statusText,setStatusText] = useState('');
+  const [notice,setNotice] = useState('');
+  const photoInput = useRef(null);
+  const me = profile;
+  const chosen = chats.find(c=>c.id===active);
+  const list = useMemo(()=>{
+    const source = tab==='groups'?groups:tab==='channels'?channels:tab==='status'?statuses:chats;
+    return source.filter(x=>(x.name||x.text||'').toLowerCase().includes(search.toLowerCase()));
+  },[tab,groups,channels,statuses,chats,search]);
+
+  useEffect(()=>{ localStorage.setItem('uchat_profile',JSON.stringify(profile)); },[profile]);
+  useEffect(()=>{ localStorage.setItem('uchat_chats',JSON.stringify(chats)); },[chats]);
+  useEffect(()=>{ localStorage.setItem('uchat_groups',JSON.stringify(groups)); },[groups]);
+  useEffect(()=>{ localStorage.setItem('uchat_channels',JSON.stringify(channels)); },[channels]);
+  useEffect(()=>{ localStorage.setItem('uchat_statuses',JSON.stringify(statuses)); },[statuses]);
+
+  function choosePhoto(e) {
+    const file=e.target.files?.[0]; if(!file) return;
+    if(!file.type.startsWith('image/')) { setNotice('Choose an image file.'); return; }
+    if(file.size>2*1024*1024) { setNotice('Please choose a photo smaller than 2 MB.'); return; }
+    const reader=new FileReader(); reader.onload=()=>setPhoto(String(reader.result)); reader.readAsDataURL(file);
+  }
+  function saveProfile(e) {
+    e.preventDefault();
+    const clean=username.trim().toLowerCase().replace(/^@/,'');
+    if(!/^[a-z0-9_]{3,20}$/.test(clean)) { setNotice('Username must be 3–20 characters using letters, numbers or underscores.'); return; }
+    setProfile({username:clean,name:displayName.trim()||clean,photo});
+    setNotice(''); setModal('');
+  }
+  function send(e) {
+    e.preventDefault(); if(!draft.trim()||!chosen) return;
+    setChats(cs=>cs.map(c=>c.id===active?{...c,preview:draft.trim(),time:'Now',messages:[...(c.messages||[]),{from:'me',text:draft.trim(),time:'Now'}]}:c));
+    setDraft('');
+  }
+  function searchUsername(e) {
+    e.preventDefault();
+    const clean=query.trim().replace(/^@/,'').toLowerCase();
+    if(!clean) { setNotice('Enter a username to search.'); return; }
+    setNotice('No results. Username search will show registered uChat accounts when the secure user directory is connected.');
+  }
+  function createGroup(e) {
+    e.preventDefault(); if(!groupName.trim()) return;
+    setGroups(gs=>[{id:Date.now(),name:groupName.trim(),description:'New group',members:1,time:'Now'} ,...gs]);
+    setGroupName(''); setModal(''); setTab('groups');
+  }
+  function createChannel(e) {
+    e.preventDefault(); if(!channelName.trim()) return;
+    setChannels(cs=>[{id:Date.now(),name:channelName.trim(),description:'Your channel',followers:0,time:'Now'},...cs]);
+    setChannelName(''); setModal(''); setTab('channels');
+  }
+  function createStatus(e) {
+    e.preventDefault(); if(!statusText.trim()) return;
+    setStatuses(ss=>[{id:Date.now(),text:statusText.trim(),name:'My status',time:'Now'},...ss]);
+    setStatusText(''); setModal(''); setTab('status');
+  }
+  const Avatar=({src,label,small=false})=><div className={'avatar '+(small?'small':'')}>{src?<img src={src} alt="Profile"/>:initials(label)}</div>;
+
+  return <div className="app">
+    <header><div className="brand"><span className="logo"><MessageCircle/></span>uChat</div><div className="headerActions"><button title="New chat" onClick={()=>{setModal('newchat');setQuery('');setNotice('')}}><Plus/></button><button title="Profile and settings" onClick={()=>setModal('profile')}><Settings/></button></div></header>
+    <main>
+      <aside className={active?'hideMobile':''}>
+        <div className="heading"><div><small>YOUR WORLD. YOUR CONVERSATIONS.</small><h1>{tab==='chats'?'Chats':tab[0].toUpperCase()+tab.slice(1)}</h1></div><button className="add" title="Create" onClick={()=>setModal(tab==='groups'?'group':tab==='channels'?'channel':tab==='status'?'status':'newchat')}><Plus/></button></div>
+        <div className="search"><Search/><input placeholder={tab==='chats'?'Search chats':tab==='groups'?'Search groups':tab==='channels'?'Search channels':'Search status'} value={search} onChange={e=>setSearch(e.target.value)}/></div>
+        <nav>{tabs.map(([id,label,Icon])=><button className={tab===id?'selected':''} onClick={()=>{setTab(id);setActive(null);setSearch('')}} key={id}><Icon/><span>{label}</span></button>)}</nav>
+        {tab==='chats'?<div className="list">{list.map(c=><button className="contact" key={c.id} onClick={()=>setActive(c.id)}><Avatar src={c.photo} label={c.name}/><div className="details"><div><b>{c.name}</b><time>{c.time||''}</time></div><div><span>{c.preview||'Start a conversation'}</span></div></div></button>)}{!list.length&&<div className="emptyList"><MessageCircle/><b>No chats yet</b><span>Search for a uChat username to start a conversation.</span><button className="textAction" onClick={()=>setModal('newchat')}>Find people</button></div>}</div>:null}
+        {tab==='groups'?<div className="list">{list.map(g=><button className="contact" key={g.id}><div className="avatar groupAvatar"><Users/></div><div className="details"><div><b>{g.name}</b><time>{g.time}</time></div><div><span>{g.members} member{g.members===1?'':'s'}</span></div></div></button>)}{!list.length&&<div className="emptyList"><Users/><b>No groups yet</b><span>Create a group and invite people who have uChat accounts.</span><button className="textAction" onClick={()=>setModal('group')}>Create group</button></div>}</div>:null}
+        {tab==='channels'?<div className="list">{list.map(c=><div className="contact" key={c.id}><div className="avatar channelAvatar"><Radio/></div><div className="details"><div><b>{c.name}</b><time>{c.time}</time></div><div><span>{c.followers} followers</span></div></div></div>)}{!list.length&&<div className="emptyList"><Radio/><b>No channels yet</b><span>Follow updates from channels you care about.</span><button className="textAction" onClick={()=>setModal('channel')}>Create channel</button></div>}</div>:null}
+        {tab==='status'?<div className="list"><button className="contact" onClick={()=>setModal('status')}><div className="statusRing"><Avatar src={me?.photo} label={me?.name||'Me'}/><Plus/></div><div className="details"><div><b>My status</b></div><div><span>Add a status update</span></div></div></button>{list.map(s=><div className="contact" key={s.id}><div className="statusRing"><Avatar src={me?.photo} label={me?.name||'Me'}/></div><div className="details"><div><b>{s.name}</b><time>{s.time}</time></div><div><span>{s.text}</span></div></div></div>)}</div>:null}
+        <footer><LockKeyhole/> Your conversations belong to you.</footer>
+      </aside>
+      <section className={'conversation '+(!active?'hideMobile':'')}>
+        {chosen?<><div className="chathead"><button className="back" onClick={()=>setActive(null)}><ArrowLeft/></button><Avatar src={chosen.photo} label={chosen.name} small/><div className="person"><b>{chosen.name}</b><small>@{chosen.username||'uchat-user'}</small></div><div className="tools"><button><MoreVertical/></button></div></div><div className="messages"><div className="notice"><LockKeyhole/> Messages are stored on this device only in this prototype.</div>{(chosen.messages||[]).map((m,i)=><div className={'bubble '+(m.from==='me'?'mine':'')} key={i}>{m.text}{m.from==='me'&&<CheckCheck/>}</div>)}</div><form className="composer" onSubmit={send}><button type="button" title="Emoji"><Smile/></button><input placeholder="Message" value={draft} onChange={e=>setDraft(e.target.value)}/><button type="button" title="Attach"><Paperclip/></button><button className="send" type="submit"><Send/></button></form></>:<div className="welcome"><div className="welcomeLogo"><MessageCircle/></div><h2>Welcome to uChat</h2><p>Find people by username and start a conversation. Your chat list will appear here.</p><button className="primary" onClick={()=>setModal('newchat')}><UserPlus/> Find people</button><small><LockKeyhole/> Username-first messaging</small></div>}
+      </section>
+    </main>
+    {modal&&<div className="shade" onClick={()=>{if(modal!=='welcome')setModal('')}}><div className="modal" onClick={e=>e.stopPropagation()}>
+      <div className="modalTitle"><h2>{({welcome:'Create your uChat profile',profile:'Your profile',newchat:'Find people',group:'Create a group',channel:'Create a channel',status:'Add a status'})[modal]}</h2>{modal!=='welcome'&&<button onClick={()=>{setModal('');setNotice('')}}><X/></button>}</div>
+      {modal==='welcome'?<form onSubmit={saveProfile}><p className="muted">Choose a username people can use to find you. You can add a photo now or later.</p><div className="photoPicker"><button type="button" className="photoButton" onClick={()=>photoInput.current?.click()}>{photo?<img src={photo} alt="Selected profile"/>:<Camera/>}</button><span>Profile photo</span><input ref={photoInput} type="file" accept="image/*" hidden onChange={choosePhoto}/></div><label>Display name</label><input className="field" placeholder="Your name" value={displayName} onChange={e=>setDisplayName(e.target.value)}/><label>Username</label><div className="usernameField"><AtSign/><input placeholder="yourusername" value={username} onChange={e=>{setUsername(e.target.value);setNotice('')}}/></div><small className="hint">3–20 characters · letters, numbers and underscores</small>{notice&&<p className="noticeText">{notice}</p>}<button className="primary wide" type="submit">Enter uChat</button></form>:null}
+      {modal==='profile'?<><div className="profileEditor"><button className="photoButton" onClick={()=>photoInput.current?.click()}>{me?.photo?<img src={me.photo} alt="Profile"/>:<Camera/>}</button><div><b>{me?.name}</b><span>@{me?.username}</span></div></div><input ref={photoInput} type="file" accept="image/*" hidden onChange={e=>{const file=e.target.files?.[0];if(file&&file.size<=2*1024*1024){const r=new FileReader();r.onload=()=>setProfile(p=>({...p,photo:String(r.result)}));r.readAsDataURL(file)}else if(file)setNotice('Please choose a photo smaller than 2 MB.')}}/><label>Display name</label><input className="field" value={displayName||me?.name||''} onChange={e=>setDisplayName(e.target.value)}/><label>Username</label><input className="field" value={'@'+(me?.username||'')} disabled/><p className="muted">Your username is your unique uChat identity.</p><button className="primary wide" onClick={()=>{setProfile(p=>({...p,name:displayName.trim()||p.name}));setDisplayName('');setModal('')}}>Save profile</button>{notice&&<p className="noticeText">{notice}</p>}</>:null}
+      {modal==='newchat'?<form onSubmit={searchUsername}><p className="muted">Search by exact uChat username. Only registered accounts should appear here.</p><label>Username</label><div className="usernameField"><AtSign/><input autoFocus placeholder="Search username" value={query} onChange={e=>{setQuery(e.target.value);setNotice('')}}/></div><button className="primary wide" type="submit"><Search/> Search uChat</button>{notice&&<div className="searchResult"><UserRound/><b>No results</b><span>{notice}</span></div>}</form>:null}
+      {modal==='group'?<form onSubmit={createGroup}><p className="muted">Create a group. Adding and inviting registered members requires the uChat user directory.</p><label>Group name</label><input className="field" placeholder="e.g. SHS Study Group" value={groupName} onChange={e=>setGroupName(e.target.value)}/><button className="primary wide" type="submit">Create group</button></form>:null}
+      {modal==='channel'?<form onSubmit={createChannel}><p className="muted">Create a channel to share announcements and updates.</p><label>Channel name</label><input className="field" placeholder="Channel name" value={channelName} onChange={e=>setChannelName(e.target.value)}/><button className="primary wide" type="submit">Create channel</button></form>:null}
+      {modal==='status'?<form onSubmit={createStatus}><p className="muted">Share a short text update. Status expiry and photo/video uploads need online storage.</p><label>Your update</label><textarea className="field statusInput" placeholder="What's happening?" value={statusText} onChange={e=>setStatusText(e.target.value)}/><button className="primary wide" type="submit">Post status</button></form>:null}
+    </div></div>}
+  </div>;
+}
